@@ -7,12 +7,12 @@ os valores reais ficam só nos `.env` da VM (que não vão para o git).
 
 - **VM:** Oracle Cloud, região São Paulo, formato `VM.Standard.E2.1.Micro` (1 OCPU, 1 GB de RAM, Always Free), Ubuntu 20.04.
   - A Ampere `A1.Flex` (mais forte, também gratuita) estava sem capacidade na região na hora da criação. Se liberar, dá para migrar sem mudar o projeto.
-- **IP público:** `163.176.76.93` (ephemeral: não muda enquanto a VM existir).
-- **Domínio:** `miguelchaveiro.duckdns.org` (DuckDNS, gratuito, apontando para o IP acima).
+- **IP público:** `<IP_DA_VM>` (ephemeral: não muda enquanto a VM existir).
+- **Domínio:** `<seu-dominio>.duckdns.org` (DuckDNS, gratuito, apontando para o IP acima).
 - **Swap:** `/swapfile` de 2 GB (rede de segurança para picos de memória; acompanhe com `free -h`).
 
 ```
-Cliente → https://miguelchaveiro.duckdns.org (80/443)
+Cliente → https://<seu-dominio>.duckdns.org (80/443)
             → Caddy (HTTPS automático, Let's Encrypt)
                 → frontend (nginx + Angular)  ── /api ──→ backend (Spring Boot)
                                                               → db (PostgreSQL 16, volume keychain-db)
@@ -45,8 +45,8 @@ Cliente → https://miguelchaveiro.duckdns.org (80/443)
 | `BACKEND_PORT` | `5432` | Só escuta em `127.0.0.1` (dentro da VM) |
 | `FRONTEND_PORT` | `127.0.0.1:8080` | Com HTTPS o frontend fica escondido atrás do Caddy. Sem HTTPS seria `80` |
 | `API_URL` | `/api` | O navegador chama o próprio domínio; o nginx repassa para o backend |
-| `CORS_ORIGINS` | `https://miguelchaveiro.duckdns.org` | O endereço que aparece no navegador do cliente (com `https://`) |
-| `DOMAIN` | `miguelchaveiro.duckdns.org` | Sem `https://` |
+| `CORS_ORIGINS` | `https://<seu-dominio>.duckdns.org` | O endereço que aparece no navegador do cliente (com `https://`) |
+| `DOMAIN` | `<seu-dominio>.duckdns.org` | Sem `https://` |
 
 **`backend/.env`**: `JWT_SECRET` (`openssl rand -base64 48`), `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`,
 `ADMIN_CPF`, `DEMO_SEED` e, opcionalmente, `MAIL_*` (e-mail de confirmação de agendamento; Gmail usa
@@ -72,7 +72,7 @@ Cliente → https://miguelchaveiro.duckdns.org (80/443)
 ```bash
 # Entrar (PowerShell no PC)
 icacls "C:\Users\<você>\.ssh\CHAVE.key" /inheritance:r /grant:r "$($env:USERNAME):R"
-ssh -i "C:\Users\<você>\.ssh\CHAVE.key" ubuntu@163.176.76.93
+ssh -i "C:\Users\<você>\.ssh\CHAVE.key" ubuntu@<IP_DA_VM>
 
 # Docker (o cloud-init falhou nessa VM; instalado na mão)
 sudo apt update && sudo apt install -y docker.io docker-compose-v2 git
@@ -114,7 +114,7 @@ echo "alias dc='docker compose -f docker-compose.yml -f docker-compose.vm.yml -f
 ## Problemas comuns
 
 - **Site não abre:** regra 80/443 na Security List e `iptables` da VM; `dc ps` para ver se tudo está `Up`.
-- **"Not secure" / certificado não sai:** o domínio precisa apontar para o IP (`nslookup miguelchaveiro.duckdns.org`)
+- **"Not secure" / certificado não sai:** o domínio precisa apontar para o IP (`nslookup <seu-dominio>.duckdns.org`)
   e as portas 80 **e** 443 precisam estar abertas; veja `dc logs caddy`.
 - **Login falha / erro de CORS:** `CORS_ORIGINS` tem que ser exatamente o endereço do navegador (`https://...`);
   depois de mudar, `dc up -d --no-build backend`.
