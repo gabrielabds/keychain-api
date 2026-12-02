@@ -46,4 +46,8 @@ Ou tudo com Docker: `cd deploy && docker compose up -d --build`. O guia completo
 ## 👥 Equipe
 
 - [Gabriela Barbosa de Souza](https://github.com/gabrielabds)
-<!-- adicionar o restante da equipe -->
+- Arthur Vaz
+- Leonardo Gonçalves
+- Murilo Torres
+- Kevyn Felipe Pereira Nascimento
+- Gabriel Quaresma
